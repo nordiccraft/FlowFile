@@ -117,11 +117,19 @@ final class UpdateService: NSObject, URLSessionDownloadDelegate {
         do {
             var request = URLRequest(url: endpointURL)
             request.timeoutInterval = 12
-            request.cachePolicy = .reloadIgnoringLocalCacheData
+            request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
             request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+            request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+            request.setValue("no-cache", forHTTPHeaderField: "Pragma")
             request.setValue("FlowFile-Updater/\(currentAppVersion)", forHTTPHeaderField: "User-Agent")
 
-            let (data, response) = try await URLSession.shared.data(for: request)
+            let ephemeralConfig = URLSessionConfiguration.ephemeral
+            ephemeralConfig.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+            ephemeralConfig.urlCache = nil
+            let session = URLSession(configuration: ephemeralConfig)
+            defer { session.finishTasksAndInvalidate() }
+
+            let (data, response) = try await session.data(for: request)
             if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
                 if http.statusCode == 404 {
                     if !silent {

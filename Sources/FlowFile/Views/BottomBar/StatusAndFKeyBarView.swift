@@ -64,6 +64,12 @@ struct StatusAndFKeyBarView: View {
                     }
                 }
 
+                // Always-visible Live Transfer Progress Strip (slides in automatically on copy/move!)
+                if let activeJob = workspace.transferQueue.visibleBannerJob {
+                    liveTransferProgressBar(for: activeJob)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+
                 // Bottom Status Row
                 HStack(spacing: 12) {
                     Text(summaryText)
@@ -169,6 +175,74 @@ struct StatusAndFKeyBarView: View {
                 .liquidGlassPanel(cornerRadius: 10)
             }
         }
+    }
+
+    @ViewBuilder
+    private func liveTransferProgressBar(for job: TransferJob) -> some View {
+        let isDone = job.status == .completed
+        HStack(spacing: 10) {
+            Image(systemName: isDone ? "checkmark.circle.fill" : job.operation.systemImage)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(isDone ? Color.green : Color.accentColor)
+
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(
+                        isDone
+                            ? workspace.tr(
+                                "\(job.operation.localizedTitle) fullført → \(job.destinationDirectory.lastPathComponent)",
+                                "\(job.operation.localizedTitle) complete → \(job.destinationDirectory.lastPathComponent)"
+                            )
+                            : "\(job.operation.localizedTitle) \(job.currentFileName.isEmpty ? "" : "«\(job.currentFileName)» ")→ \(job.destinationDirectory.lastPathComponent)"
+                    )
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+
+                    Spacer()
+
+                    Text(job.formattedDetailSummary)
+                        .font(.system(size: 10.5, design: .monospaced))
+                        .foregroundStyle(.secondary)
+
+                    Text("\(Int((job.progress * 100).rounded())) %")
+                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .foregroundStyle(isDone ? Color.green : Color.accentColor)
+                        .frame(width: 40, alignment: .trailing)
+                }
+
+                ProgressView(value: job.progress)
+                    .tint(isDone ? .green : Color.accentColor)
+                    .controlSize(.small)
+            }
+
+            if job.status == .running || job.status == .paused {
+                HStack(spacing: 6) {
+                    Button {
+                        workspace.transferQueue.togglePause(job)
+                    } label: {
+                        Image(systemName: job.status == .paused ? "play.fill" : "pause.fill")
+                            .font(.system(size: 10.5))
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.small)
+                    .help(job.status == .paused ? workspace.tr("Fortsett", "Resume") : workspace.tr("Sett på pause", "Pause"))
+
+                    Button(role: .destructive) {
+                        workspace.transferQueue.cancel(job)
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 10.5, weight: .bold))
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.small)
+                    .help(workspace.tr("Avbryt overføring", "Cancel transfer"))
+                }
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 7)
+        .liquidGlassPanel(cornerRadius: 10)
     }
 
     @ViewBuilder

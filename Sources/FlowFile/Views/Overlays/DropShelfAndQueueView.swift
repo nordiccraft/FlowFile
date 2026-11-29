@@ -394,23 +394,24 @@ struct DropShelfAndQueueView: View {
                             ForEach(queue.jobs) { job in
                                 VStack(alignment: .leading, spacing: 5) {
                                     HStack {
-                                        Text("\(job.operation.rawValue) → \(job.destinationDirectory.lastPathComponent)")
+                                        Text("\(job.operation.localizedTitle) → \(job.destinationDirectory.lastPathComponent)")
                                             .font(.system(size: 11.5, weight: .semibold))
                                             .lineLimit(1)
                                         Spacer()
-                                        Text("\(job.completedItems)/\(job.totalItems)")
-                                            .font(.system(size: 10.5, design: .monospaced))
-                                            .foregroundStyle(.secondary)
+                                        Text("\(Int((job.progress * 100).rounded())) %")
+                                            .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                                            .foregroundStyle(Color.accentColor)
                                     }
 
                                     ProgressView(value: job.progress)
                                         .controlSize(.mini)
 
                                     HStack {
-                                        Text(job.currentFileName.isEmpty ? job.status.label : job.currentFileName)
-                                            .font(.system(size: 10.5))
+                                        Text(job.currentFileName.isEmpty ? job.formattedDetailSummary : "\(job.currentFileName) • \(job.formattedDetailSummary)")
+                                            .font(.system(size: 10))
                                             .foregroundStyle(.secondary)
                                             .lineLimit(1)
+                                            .truncationMode(.middle)
 
                                         Spacer()
 

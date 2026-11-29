@@ -2,6 +2,12 @@
 
 Alle viktige nyheter, forbedringer og feilrettinger i FlowFile dokumenteres her og vises direkte i oppdateringsvinduet i appen.
 
+## [1.3.2] - 2026-11-28
+
+- **Synlig fremdriftslinje ved kopiering og flytting:** Viser nå automatisk en flytende fremdriftslinje rett over bunnlinjen med prosent, gjeldende filnavn, overført størrelse (`MB / MB`), hastighet (`MB/s`), estimert gjenstående tid samt Pause- og Avbryt-knapper.
+- **Ekte byte-fremdrift og trygg avbryting (`copyfile`):** Kopiering og flytting mellom disker/nettverk strømmer nå med sanntids fremdrift via macOS `copyfile(3)`, skriver atomisk via midlertidig fil (ingen halvferdige filer ved avbrudd), støtter umiddelbar avbryting midt i store filer, og blokkerer kopiering av en mappe inn i seg selv.
+- **Fikset mellomlagring i oppdateringssjekken:** Bruker nå `ephemeral` nettverksøkt og `Cache-Control: no-cache` slik at «Søk etter oppdateringer…» alltid ser nye versjoner umiddelbart.
+
 ## [1.3.1] - 2026-11-27
 
 - **Fikset app-ikon i små størrelser (Full disktilgang / Systeminnstillinger):** Fjernet `icp4`/`icp5`-blokker fra `AppIcon.icns` som macOS *IconServices* feiltolket som rå pikseldata ved 16–32 px, slik at FlowFile-ikonet nå vises skarpt og riktig overalt i Systeminnstillinger, Finder og Dock.
