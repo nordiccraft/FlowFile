@@ -1,6 +1,6 @@
 cask "flowfile" do
-  version "1.3.1"
-  sha256 "9eba59d1f106e400e1fc82266d2037affc7737505919bd3290d3090ace896efc"
+  version "1.3.2"
+  sha256 "7b038a4b295e46fb931e0a513f0915971d4920c39355e05c95ca61dc251fb255"
 
   url "https://github.com/nordiccraft/FlowFile/releases/download/v#{version}/FlowFile-Update.zip"
   name "FlowFile"
